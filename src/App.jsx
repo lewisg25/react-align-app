@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Link } from "react-router-dom";
 
 import Header from "../components/Header";
 import HomePage from "../components/HomePage";
@@ -42,6 +42,18 @@ function App() {
               <ProtectedRoute>
                 <Dashboard />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <main className="app-recovery not-found-page">
+                <h1>Page not found</h1>
+                <p>The page you’re looking for doesn’t exist.</p>
+                <Link className="btn-submit" to="/">
+                  Go to homepage
+                </Link>
+              </main>
             }
           />
         </Routes>
