@@ -49,24 +49,17 @@ export function getUser() {
   return apiRequest("/auth/me");
 }
 
-export function startEmailLogin(email, options = {}) {
-  const { redirect, createAccount = false, profile = {} } = options;
-
-  return apiRequest("/auth/email/start", {
+export function login(email, password) {
+  return apiRequest("/auth/login", {
     method: "POST",
-    body: JSON.stringify({
-      email,
-      redirect,
-      createAccount,
-      ...profile,
-    }),
+    body: JSON.stringify({ email, password }),
   });
 }
 
-export function verifyEmailLogin(email, code) {
-  return apiRequest("/auth/email/verify", {
+export function register(account) {
+  return apiRequest("/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email, code }),
+    body: JSON.stringify(account),
   });
 }
 

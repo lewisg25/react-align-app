@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   getUser,
+  login as loginRequest,
   logout as logoutRequest,
-  startEmailLogin,
-  verifyEmailLogin,
+  register as registerRequest,
 } from "./api";
 import { AuthContext } from "./authContext";
 
@@ -29,18 +29,24 @@ export function AuthProvider({ children }) {
     refreshUser();
   }, [refreshUser]);
 
-  const requestEmailCode = useCallback((email, options) => {
-    return startEmailLogin(email, options);
-  }, []);
-
-  const verifyEmailCode = useCallback(
-    async (email, code) => {
-      const data = await verifyEmailLogin(email, code);
+  // Login and register both return the user and set the session cookie.
+  const applySession = useCallback(
+    async (data) => {
       const nextUser = data?.user || (await refreshUser());
       setUser(nextUser || null);
-      return { user: nextUser, redirect: data?.redirect };
+      return nextUser;
     },
     [refreshUser]
+  );
+
+  const signIn = useCallback(
+    async (email, password) => applySession(await loginRequest(email, password)),
+    [applySession]
+  );
+
+  const signUp = useCallback(
+    async (account) => applySession(await registerRequest(account)),
+    [applySession]
   );
 
   const signOut = useCallback(async () => {
@@ -63,18 +69,11 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(user),
       isLoading,
       refreshUser,
-      requestEmailCode,
-      verifyEmailCode,
+      signIn,
+      signUp,
       signOut,
     }),
-    [
-      isLoading,
-      requestEmailCode,
-      refreshUser,
-      signOut,
-      verifyEmailCode,
-      user,
-    ]
+    [isLoading, refreshUser, signIn, signOut, signUp, user]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
