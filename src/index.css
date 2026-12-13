@@ -76,6 +76,25 @@
      min-height: 100svh;
    }
 
+   .app-recovery {
+     display: grid;
+     justify-items: center;
+     gap: 16px;
+     width: min(100% - 32px, 680px);
+     margin: 72px auto;
+     padding: 32px;
+     text-align: center;
+   }
+
+   .app-recovery h1 {
+     margin: 0;
+     font-size: clamp(2rem, 6vw, 3.5rem);
+   }
+
+   .app-recovery p {
+     color: var(--align-muted);
+   }
+
    h1,
    h2 {
      font-weight: 500;

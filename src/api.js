@@ -1,4 +1,26 @@
-const apiUrl = import.meta.env.VITE_API_URL || "/api";
+const apiUrl = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
+
+// The backend also sets an httpOnly cookie, but browsers often block that
+// cookie when the frontend and backend live on different domains (as on
+// Render), so the token is kept here and sent as a Bearer header.
+const TOKEN_KEY = "alignToken";
+
+function getToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Storage unavailable; fall back to the session cookie.
+  }
+}
 
 async function parseResponse(response) {
   const body = await response.text();
@@ -12,12 +34,13 @@ async function parseResponse(response) {
 }
 
 export async function apiRequest(path, options = {}) {
- 
+  const token = getToken();
   const response = await fetch(`${apiUrl}${path}`, {
     ...options,
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...(token && { Authorization: `Bearer ${token}` }),
       ...options.headers,
     },
   });
@@ -49,42 +72,34 @@ export function getUser() {
   return apiRequest("/auth/me");
 }
 
-export function startEmailLogin(email, options = {}) {
-  const { redirect, createAccount = false, profile = {} } = options;
-
-  return apiRequest("/auth/email/start", {
+export async function login(email, password) {
+  const data = await apiRequest("/auth/login", {
     method: "POST",
-    body: JSON.stringify({
-      email,
-      redirect,
-      createAccount,
-      ...profile,
-    }),
+    body: JSON.stringify({ email, password }),
   });
+  setToken(data?.token);
+  return data;
 }
 
-export function verifyEmailLogin(email, code) {
-  return apiRequest("/auth/email/verify", {
+export async function register(account) {
+  const data = await apiRequest("/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email, code }),
+    body: JSON.stringify(account),
   });
+  setToken(data?.token);
+  return data;
 }
 
-export function logout() {
-  return apiRequest("/auth/logout", {
-    method: "POST",
-  });
+export async function logout() {
+  try {
+    await apiRequest("/auth/logout", { method: "POST" });
+  } finally {
+    setToken(null);
+  }
 }
 
 export function getDashboard() {
   return apiRequest("/dashboard");
-}
-
-export function saveAlignmentResult(result) {
-  return apiRequest("/alignment-results", {
-    method: "POST",
-    body: JSON.stringify(result),
-  });
 }
 
 export function getQuestions() {
