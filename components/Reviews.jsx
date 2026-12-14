@@ -17,7 +17,7 @@ const reviewProfiles = [
   },
   {
     names: "Priya & Sam",
-    stage: "Together 6 years",
+    stage: "Married 6 years",
     answered: 31,
     quote:
       "Seeing our results side by side made the conversation feel calmer and more specific.",
@@ -56,7 +56,7 @@ const reviewProfiles = [
   },
   {
     names: "Talia & Renee",
-    stage: "Together 9 years",
+    stage: "Married 9 years",
     answered: 42,
     quote:
       "We stopped guessing what the other person needed and started using the answers as a calmer starting point.",
@@ -69,7 +69,7 @@ const reviewProfiles = [
   },
   {
     names: "Chris & Morgan",
-    stage: "Married 11 years",
+    stage: "Married 22 years",
     answered: 36,
     quote:
       "The weekly results helped us notice the small wins we usually skipped over during busy seasons.",

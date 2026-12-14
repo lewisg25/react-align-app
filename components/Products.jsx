@@ -24,7 +24,7 @@ const planCards = [
     id: "premium",
     name: "Premium",
     description: "For couples serious about deepening their connection.",
-    price: "$12",
+    price: "$2",
     cadence: "/per month",
     cta: "Explore Programs",
     target: "programs",
